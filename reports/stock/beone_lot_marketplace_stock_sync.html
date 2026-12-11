@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeOne — ล็อตสินค้า + Sync สต็อกขึ้น Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-mono:'JetBrains Mono',monospace;--font-sans:'Inter','Sarabun',sans-serif;
+  --bg-base:#0f1117;--bg-surface:#161b27;--bg-card:#1e2535;--bg-hover:#252d3d;--bg-code:#0d1117;
+  --border:#2d3748;--border-light:#374151;
+  --text-primary:#e2e8f0;--text-secondary:#94a3b8;--text-muted:#64748b;--text-code:#a5f3fc;
+  --color-pim:#a78bfa;--color-wms:#10b981;--color-oms:#38bdf8;--color-lazada:#f59e0b;--color-shopee:#f97316;
+  --color-tiktok:#e2e8f0;--color-finance:#34d399;--color-erp:#fb923c;--color-infra:#818cf8;
+  --status-success:#10b981;--status-warning:#f59e0b;--status-error:#ef4444;--status-info:#38bdf8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg-base);color:var(--text-primary);font-family:var(--font-sans);font-size:15px;line-height:1.65}
+header{position:fixed;top:0;left:0;right:0;height:60px;background:var(--bg-surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 1.5rem;z-index:20}
+header h1{font-size:17px;font-weight:600;margin:0}
+.meta{margin-left:auto;color:var(--text-muted);font-size:12px;font-family:var(--font-mono)}
+.sysdot{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.sysdot i{width:8px;height:8px;border-radius:50%;display:inline-block}
+nav{position:fixed;top:60px;left:0;bottom:0;width:240px;background:var(--bg-surface);border-right:1px solid var(--border);padding:1rem .75rem;overflow-y:auto}
+.nav-link{display:block;padding:7px 10px;border-radius:6px;color:var(--text-secondary);text-decoration:none;font-size:13.5px;border-left:2px solid transparent}
+.nav-link:hover{background:var(--bg-hover);color:var(--text-primary)}
+.nav-link.active{color:var(--color-wms);border-left-color:var(--color-wms);background:var(--bg-card)}
+main{margin-left:240px;padding:84px 2rem 4rem}
+.wrap{max-width:900px}
+section{padding:1.5rem 0 2rem;border-bottom:1px solid var(--border)}
+h2{font-size:21px;font-weight:600;margin:0 0 .75rem}
+h3{font-size:16px;font-weight:600;margin:1.25rem 0 .5rem;color:var(--text-primary)}
+p,li{color:var(--text-secondary)}
+b,strong{color:var(--text-primary)}
+code{font-family:var(--font-mono);font-size:12.5px;color:var(--text-code);background:var(--bg-code);padding:1px 5px;border-radius:4px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-family:var(--font-mono)}
+.badge-pim{color:var(--color-pim)}.badge-wms{color:var(--color-wms)}.badge-oms{color:var(--color-oms)}
+.badge-shopee{color:var(--color-shopee)}.badge-lazada{color:var(--color-lazada)}.badge-tiktok{color:var(--color-tiktok)}.badge-infra{color:var(--color-infra)}
+.st{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:5px}
+.st-ok{background:#10b98122;color:var(--status-success)}.st-warn{background:#f59e0b22;color:var(--status-warning)}
+.st-err{background:#ef444422;color:var(--status-error)}.st-info{background:#38bdf822;color:var(--status-info)}
+.data-table{width:100%;border-collapse:collapse;margin:.75rem 0;font-size:13.5px}
+.data-table th{text-align:left;background:var(--bg-card);color:var(--text-primary);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--border-light)}
+.data-table td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text-secondary);vertical-align:top}
+.data-table tr:hover td{background:var(--bg-hover)}
+.callout{display:flex;gap:10px;padding:12px 14px;border-radius:8px;margin:1rem 0;border:1px solid}
+.callout-info{background:#38bdf811;border-color:#38bdf855}.callout-warning{background:#f59e0b11;border-color:#f59e0b55}.callout-error{background:#ef444411;border-color:#ef444455}
+.callout-body{color:var(--text-secondary)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1rem 0}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px}
+.stat-value{font-size:24px;font-weight:600;font-family:var(--font-mono)}
+.stat-label{font-size:12.5px;color:var(--text-muted)}
+.code-block{background:var(--bg-code);border:1px solid var(--border);border-radius:8px;margin:1rem 0;overflow:hidden}
+.code-header{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--bg-card);border-bottom:1px solid var(--border)}
+.lang-label{font-family:var(--font-mono);font-size:11px;color:var(--text-muted)}
+.copy-btn{background:var(--bg-hover);color:var(--text-secondary);border:1px solid var(--border-light);border-radius:5px;font-size:11px;padding:3px 9px;cursor:pointer}
+.code-block pre{margin:0;padding:12px 14px;overflow-x:auto}
+.code-block code{background:none;padding:0;font-size:12.5px;color:var(--text-code);line-height:1.6}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-top:.5rem}
+.tab{background:none;border:none;color:var(--text-secondary);padding:8px 14px;cursor:pointer;font-family:var(--font-sans);font-size:13.5px;border-bottom:2px solid transparent}
+.tab.active{color:var(--color-wms);border-bottom-color:var(--color-wms)}
+.tab-content{display:none;padding-top:.5rem}.tab-content.active{display:block}
+.mock{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:1rem 0}
+.mock .head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.mock .num{font-family:var(--font-mono);font-size:13px;color:var(--text-secondary)}
+.mock .num b{color:var(--text-primary)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:10px 12px 10px 46px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--bg-hover);color:var(--color-wms);font-weight:600;font-family:var(--font-mono);font-size:12px;display:flex;align-items:center;justify-content:center}
+svg text{font-family:var(--font-sans)}
+@media(max-width:900px){nav{display:none}main{margin-left:0}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ล็อตสินค้า + Sync สต็อกขึ้น Marketplace</h1>
+  <span class="sysdot"><i style="background:var(--color-pim)"></i>PIM</span>
+  <span class="sysdot"><i style="background:var(--color-oms)"></i>OMS</span>
+  <span class="sysdot"><i style="background:var(--color-wms)"></i>WMS</span>
+  <span class="sysdot"><i style="background:var(--color-shopee)"></i>Marketplace</span>
+  <span class="meta">v1.4 · 2026-12-11</span>
+</header>
+
+<nav>
+  <a class="nav-link active" href="#plan">⭐ แผนสรุป</a>
+  <a class="nav-link" href="#summary">สรุป</a>
+  <a class="nav-link" href="#flow">ภาพรวม flow</a>
+  <a class="nav-link" href="#lot">การจัดการล็อต</a>
+  <a class="nav-link" href="#control">กลไกคุมสต็อก</a>
+  <a class="nav-link" href="#options">เปรียบเทียบ 3 แบบ</a>
+  <a class="nav-link" href="#allocator">Inventory Sync 3 หน้าที่</a>
+  <a class="nav-link" href="#design">ออกแบบโมดูลใน OMS</a>
+  <a class="nav-link" href="#pim">PIM → OMS</a>
+  <a class="nav-link" href="#mp">Sync ขึ้น Marketplace</a>
+  <a class="nav-link" href="#webhook">Webhook เป็นตัวกลาง</a>
+  <a class="nav-link" href="#screen">หน้าจอที่ได้</a>
+  <a class="nav-link" href="#lotideas">ไอเดียเสริมเรื่องล็อต</a>
+  <a class="nav-link" href="#status">สถานะปัจจุบัน</a>
+  <a class="nav-link" href="#decisions">ต้องตัดสินใจ</a>
+  <a class="nav-link" href="#roadmap">ลำดับงาน</a>
+  <a class="nav-link" href="#refs">อ้างอิง</a>
+</nav>
+
+<main><div class="wrap">
+
+<section id="plan">
+  <h2>⭐ แผนสรุป (อ่านส่วนนี้ส่วนเดียวก็พอ)</h2>
+  <div class="callout callout-info"><span class="callout-icon">🎯</span><div class="callout-body"><b>เป้าหมาย:</b> ทุกหน้าร้าน (Shopee / Lazada / TikTok และช่องทางอื่นในอนาคต) โชว์ยอด "ขายได้" ตรงกับของจริงในคลังภายในไม่กี่วินาที ไม่ขายของหมดอายุ ไม่ขายเกิน และเห็นได้ว่าแต่ละร้าน sync สำเร็จหรือไม่</div></div>
+
+  <h3>ภาพรวม: ใครทำอะไร</h3>
+  <svg viewBox="0 0 880 250" width="100%" role="img" aria-label="หน้าที่ของ PIM WMS Inventory Sync Webhook และหน้าร้าน">
+    <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="ar3p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a78bfa"/></marker></defs>
+    <rect x="10" y="20" width="150" height="70" rx="8" fill="#1e2535" stroke="#a78bfa"/>
+    <text x="85" y="46" text-anchor="middle" fill="#a78bfa" font-weight="600" font-size="14">PIM</text>
+    <text x="85" y="66" text-anchor="middle" fill="#94a3b8" font-size="11">สินค้า · ราคา · listing</text>
+    <text x="85" y="82" text-anchor="middle" fill="#64748b" font-size="10">"สินค้าหน้าตาเป็นยังไง"</text>
+    <rect x="10" y="140" width="150" height="80" rx="8" fill="#1e2535" stroke="#10b981"/>
+    <text x="85" y="166" text-anchor="middle" fill="#10b981" font-weight="600" font-size="14">WMS (โกดัง)</text>
+    <text x="85" y="186" text-anchor="middle" fill="#94a3b8" font-size="11">ล็อต · วันหมดอายุ · ยอดจริง</text>
+    <text x="85" y="204" text-anchor="middle" fill="#64748b" font-size="10">"ของมีเท่าไหร่"</text>
+    <rect x="250" y="110" width="220" height="130" rx="8" fill="#161b27" stroke="#38bdf8" stroke-width="2"/>
+    <text x="360" y="136" text-anchor="middle" fill="#38bdf8" font-weight="600" font-size="14">OMS + Inventory Sync</text>
+    <text x="360" y="156" text-anchor="middle" fill="#64748b" font-size="10.5">(โมดูลใน OMS · ทีมเรา)</text>
+    <text x="360" y="180" text-anchor="middle" fill="#94a3b8" font-size="11">ออเดอร์ → จอง / ตัดสต็อก</text>
+    <text x="360" y="198" text-anchor="middle" fill="#94a3b8" font-size="11">คิดยอดต่อร้าน (buffer · กฎล็อต)</text>
+    <text x="360" y="216" text-anchor="middle" fill="#64748b" font-size="10">"แต่ละร้านโชว์กี่ชิ้น"</text>
+    <rect x="560" y="70" width="150" height="110" rx="8" fill="#161b27" stroke="#818cf8" stroke-width="1.5"/>
+    <text x="635" y="98" text-anchor="middle" fill="#818cf8" font-weight="600" font-size="14">Webhook</text>
+    <text x="635" y="120" text-anchor="middle" fill="#94a3b8" font-size="11">คุย API ร้านค้า</text>
+    <text x="635" y="138" text-anchor="middle" fill="#94a3b8" font-size="11">token · rate limit</text>
+    <text x="635" y="160" text-anchor="middle" fill="#64748b" font-size="10">"พนักงานส่งของ"</text>
+    <rect x="770" y="40" width="100" height="34" rx="6" fill="#1e2535" stroke="#f97316"/><text x="820" y="62" text-anchor="middle" fill="#f97316" font-size="12" font-weight="600">Shopee</text>
+    <rect x="770" y="90" width="100" height="34" rx="6" fill="#1e2535" stroke="#f59e0b"/><text x="820" y="112" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="600">Lazada</text>
+    <rect x="770" y="140" width="100" height="34" rx="6" fill="#1e2535" stroke="#e2e8f0"/><text x="820" y="162" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">TikTok</text>
+    <rect x="770" y="190" width="100" height="34" rx="6" fill="#1e2535" stroke="#64748b" stroke-dasharray="4 3"/><text x="820" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">ช่องทางอื่น</text>
+    <line x1="160" y1="180" x2="247" y2="180" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar3)"/>
+    <text x="203" y="172" text-anchor="middle" fill="#64748b" font-size="10">ยอดเปลี่ยน</text>
+    <path d="M160,55 C400,55 450,80 557,95" fill="none" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#ar3p)"/>
+    <text x="360" y="48" text-anchor="middle" fill="#a78bfa" font-size="10">listing (ไม่ส่ง stock)</text>
+    <line x1="85" y1="92" x2="85" y2="137" stroke="#a78bfa" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <line x1="470" y1="165" x2="557" y2="140" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar3)"/>
+    <text x="515" y="172" text-anchor="middle" fill="#64748b" font-size="10">ยอดต่อร้าน</text>
+    <line x1="710" y1="100" x2="767" y2="57" stroke="#64748b" stroke-width="1.4" marker-end="url(#ar3)"/>
+    <line x1="710" y1="115" x2="767" y2="107" stroke="#64748b" stroke-width="1.4" marker-end="url(#ar3)"/>
+    <line x1="710" y1="135" x2="767" y2="157" stroke="#64748b" stroke-width="1.4" marker-end="url(#ar3)"/>
+    <line x1="710" y1="150" x2="767" y2="205" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar3)"/>
+  </svg>
+
+  <h3>ข้อตัดสินใจหลัก</h3>
+  <table class="data-table">
+    <thead><tr><th>เรื่อง</th><th>ตัดสินว่า</th></tr></thead>
+    <tbody>
+      <tr><td>ใครเป็นเจ้าของยอดสต็อกและล็อต</td><td><span class="badge badge-wms">WMS</span> (ADR-027)</td></tr>
+      <tr><td>ใครเป็นเจ้าของข้อมูลสินค้าและ listing</td><td><span class="badge badge-pim">PIM</span> · <b>ห้ามส่ง stock ขึ้นร้าน</b></td></tr>
+      <tr><td>Inventory Sync อยู่ที่ไหน</td><td><b>โมดูลใน OMS</b> (repo เดิม ไม่แยก repo) ต่อยอดจาก job FF-WH-117 · ย้ายเป็นโปรแกรมแยกใน repo เดิมเมื่อ API หนักหรือมีช่องทางเพิ่ม</td></tr>
+      <tr><td>ใครคุยกับ marketplace</td><td><span class="badge badge-infra">Webhook</span> จุดเดียว · OMS/PIM ส่งผ่านคิว (RabbitMQ) ไม่ยิง HTTP ตรง</td></tr>
+      <tr><td>ID สินค้าในระบบเรา</td><td><code>oms.products.id</code> · เก็บ <code>pim_variant_id</code> ไว้อ้างอิง</td></tr>
+      <tr><td>หลายร้านขาย SKU เดียวกัน</td><td>ใช้ยอดรวมก้อนเดียว + buffer ต่อ SKU</td></tr>
+      <tr><td>ความเร็ว</td><td>ส่งตามเหตุการณ์ภายใน ~5 วินาที + job เทียบยอดกันพลาด</td></tr>
+    </tbody>
+  </table>
+
+  <h3>แผนงาน 4 เฟส</h3>
+  <table class="data-table">
+    <thead><tr><th>เฟส</th><th>ทำอะไร</th><th>ได้อะไร</th></tr></thead>
+    <tbody>
+      <tr><td><span class="st st-err">1 · ซ่อมฐาน</span></td><td>แก้ #2793 (ID สินค้าสองชุด) + #3116 (ออเดอร์ marketplace ไม่จอง/ไม่ตัด)</td><td>ตัวเลข "ขายได้" ถูกต้อง <b>ต้องเสร็จก่อนส่งยอดขึ้นร้านจริง</b></td></tr>
+      <tr><td><span class="st st-warn">2 · ส่งยอดขึ้นร้าน</span></td><td>โมดูล Inventory Sync ใน OMS → คิว → Webhook รับ <code>stock.update</code> · เริ่มที่ TikTok · เปิดทีละร้านผ่าน flag (สัปดาห์แรกแค่คำนวณ ยังไม่ส่งจริง)</td><td>ยอดบนร้านอัปเดตอัตโนมัติ</td></tr>
+      <tr><td><span class="st st-info">3 · เห็นสถานะ</span></td><td>ผลการส่งกลับ + เทียบยอดจริงบนร้าน + หน้าสต็อกราย SKU (ล็อต + ยอดแต่ละร้าน)</td><td>รู้ทันทีว่าร้านไหนยอดไม่ตรงหรือ error</td></tr>
+      <tr><td><span class="st st-ok">4 · ต่อยอด</span></td><td>กฎล็อตต่อช่องทาง · ระบายล็อตใกล้หมดอายุ · ขยายเป็น Lazada/Shopee และช่องทางอื่น · PIM→OMS ผ่าน event (คู่ขนาน)</td><td>ลดของเสีย รองรับช่องทางใหม่</td></tr>
+    </tbody>
+  </table>
+
+  <h3>ยังต้องถาม owner</h3>
+  <ul>
+    <li>ช่องทางอื่นที่จะมีคืออะไร (เว็บไซต์, POS, B2B, LINE)</li>
+    <li>บริษัทระดับ <code>none</code> (ไม่มีคลัง) จะส่งยอดขึ้นร้านไหม และยอดมาจากไหน</li>
+    <li>ทีม PIM อยากเป็นเจ้าของหน้าตั้งกฎ buffer/โควตาไหม (ถ้าไม่ ให้อยู่ฝั่ง OMS)</li>
+    <li>OMS กับ Webhook ใช้ RabbitMQ ตัวเดียวกันหรือไม่</li>
+  </ul>
+  <p style="font-size:13px">หัวข้อถัดจากนี้เป็นรายละเอียดและที่มาของการตัดสินใจ</p>
+</section>
+
+<section id="summary">
+  <h2>สรุป</h2>
+  <p>เป้าหมายคือรับข้อมูลสินค้าจาก <b>PIM</b> (อีกโปรเจคหนึ่ง) เข้าฐานข้อมูลของ <b>OMS</b>, เก็บสต็อกละเอียดถึงระดับ<b>ล็อต × ตำแหน่ง</b>ใน <b>WMS</b>, แล้วส่งยอด "ขายได้" ขึ้น <b>Shopee / Lazada / TikTok</b> แบบเกือบ real-time พร้อมอ่านกลับว่าแต่ละร้านแสดงยอดเท่าไหร่และ sync สำเร็จหรือไม่</p>
+  <div class="callout callout-info"><span class="callout-icon">⭐</span><div class="callout-body"><b>แนวทางที่แนะนำ:</b> <b>WMS</b> เป็นเจ้าของยอดจริงและล็อต (ADR-027) · <b>ตัวแบ่งยอดต่อช่องทาง</b> (Inventory Sync) คิด buffer/โควตา/กฎล็อตต่อช่องทาง · <b>ตัวเชื่อมแต่ละช่องทาง</b> ส่งขึ้นปลายทาง (Webhook สำหรับ marketplace) · <b>PIM</b> ดูแลข้อมูลสินค้าและ listing แต่ห้ามส่ง stock<br><b>เริ่มที่แบบที่ 2</b> (ตัวแบ่งยอดเป็นโมดูลใน OMS) → <b>เป้าหมายระยะยาวคือแบบที่ 3</b> (แยกเป็น Inventory Sync Service เมื่อมีช่องทางอื่น)</div></div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-value" style="color:var(--color-wms)">3</div><div class="stat-label">ค่าสต็อก: มีจริง / จองแล้ว / ขายได้</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--color-oms)">4</div><div class="stat-label">ส่วนที่ต้องมีเพื่อ sync marketplace</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--status-error)">2</div><div class="stat-label">บั๊กที่ต้องปิดก่อน (#2793, #3116)</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--status-warning)">7</div><div class="stat-label">เรื่องที่ต้องตัดสินใจ (5 ข้อมีคำแนะนำแล้ว)</div></div>
+  </div>
+  <div class="callout callout-error"><span class="callout-icon">⛔</span><div class="callout-body"><b>ห้ามส่งยอดขึ้น marketplace ก่อนปิด #3116:</b> ตอนนี้ออเดอร์จาก marketplace ไม่ได้จองและไม่ได้ตัดสต็อกเลย ยอด "ขายได้" จึงสูงเกินจริง ถ้าส่งขึ้นไปจะทำให้ขายเกินของที่มี ซึ่งอันตรายกว่าการยังไม่ sync เลย</div></div>
+</section>
+
+<section id="flow">
+  <h2>ภาพรวม flow</h2>
+  <svg viewBox="0 0 880 400" width="100%" role="img" aria-label="flow แบบแบ่งหน้าที่ PIM และ OMS ส่งผ่าน RabbitMQ เข้า Webhook Worker แล้วส่งขึ้น marketplace">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+      <marker id="arp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a78bfa"/></marker>
+      <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker>
+      <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker>
+    </defs>
+
+    <!-- ซ้าย: PIM / OMS / WMS -->
+    <rect x="10" y="20" width="150" height="70" rx="6" fill="#1e2535" stroke="#a78bfa"/>
+    <text x="85" y="46" text-anchor="middle" fill="#a78bfa" font-weight="600" font-size="14">PIM</text>
+    <text x="85" y="66" text-anchor="middle" fill="#94a3b8" font-size="11">สินค้า · ราคา · listing</text>
+    <text x="85" y="81" text-anchor="middle" fill="#94a3b8" font-size="11">(อีกโปรเจค)</text>
+
+    <rect x="10" y="165" width="150" height="80" rx="6" fill="#1e2535" stroke="#38bdf8"/>
+    <text x="85" y="192" text-anchor="middle" fill="#38bdf8" font-weight="600" font-size="14">OMS</text>
+    <text x="85" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">ออเดอร์ · จอง/ตัด</text>
+    <text x="85" y="230" text-anchor="middle" fill="#94a3b8" font-size="11">ส่งยอด · เก็บสถานะ sync</text>
+
+    <rect x="10" y="305" width="150" height="65" rx="6" fill="#1e2535" stroke="#10b981"/>
+    <text x="85" y="332" text-anchor="middle" fill="#10b981" font-weight="600" font-size="14">WMS</text>
+    <text x="85" y="352" text-anchor="middle" fill="#94a3b8" font-size="11">ล็อต × bin → ยอดขายได้</text>
+
+    <line x1="85" y1="92" x2="85" y2="162" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arp)"/>
+    <text x="92" y="132" fill="#a78bfa" font-size="10">ข้อมูลสินค้า → OMS DB</text>
+    <line x1="85" y1="303" x2="85" y2="248" stroke="#10b981" stroke-width="1.6" marker-end="url(#arg)"/>
+
+    <!-- กลาง: RabbitMQ -->
+    <rect x="225" y="20" width="175" height="330" rx="8" fill="#161b27" stroke="#818cf8" stroke-width="1.5"/>
+    <text x="312" y="42" text-anchor="middle" fill="#818cf8" font-weight="600" font-size="14">RabbitMQ</text>
+
+    <rect x="240" y="60" width="145" height="50" rx="5" fill="#1e2535" stroke="#a78bfa"/>
+    <text x="312" y="81" text-anchor="middle" fill="#a78bfa" font-size="11" font-family="JetBrains Mono, monospace">listing.command</text>
+    <text x="312" y="98" text-anchor="middle" fill="#94a3b8" font-size="10">จาก PIM (ไม่มี stock)</text>
+
+    <rect x="240" y="175" width="145" height="50" rx="5" fill="#1e2535" stroke="#38bdf8"/>
+    <text x="312" y="196" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="JetBrains Mono, monospace">stock.update</text>
+    <text x="312" y="213" text-anchor="middle" fill="#94a3b8" font-size="10">จาก OMS</text>
+
+    <rect x="240" y="280" width="145" height="50" rx="5" fill="#1e2535" stroke="#f59e0b" stroke-dasharray="4 3"/>
+    <text x="312" y="301" text-anchor="middle" fill="#f59e0b" font-size="11" font-family="JetBrains Mono, monospace">stock.update.result</text>
+    <text x="312" y="318" text-anchor="middle" fill="#94a3b8" font-size="10">กลับไป OMS</text>
+
+    <line x1="160" y1="55" x2="237" y2="80" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arp)"/>
+    <line x1="160" y1="200" x2="237" y2="200" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar)"/>
+
+    <!-- ขวากลาง: Webhook Worker + API -->
+    <rect x="470" y="20" width="200" height="250" rx="8" fill="#161b27" stroke="#818cf8" stroke-width="1.5"/>
+    <text x="570" y="44" text-anchor="middle" fill="#818cf8" font-weight="600" font-size="14">Webhook Worker</text>
+    <text x="570" y="62" text-anchor="middle" fill="#64748b" font-size="10.5">ขาออก · cmd/worker</text>
+    <text x="570" y="92" text-anchor="middle" fill="#94a3b8" font-size="11">หา item_id / model_id</text>
+    <text x="570" y="109" text-anchor="middle" fill="#94a3b8" font-size="11">จากตารางสินค้าที่ดึงจากร้าน</text>
+    <text x="570" y="139" text-anchor="middle" fill="#94a3b8" font-size="11">ส่งเฉพาะยอดล่าสุด (seq)</text>
+    <text x="570" y="156" text-anchor="middle" fill="#94a3b8" font-size="11">rate limit ต่อร้าน · retry · DLQ</text>
+    <text x="570" y="186" text-anchor="middle" fill="#94a3b8" font-size="11">stock รับจาก OMS เท่านั้น</text>
+    <text x="570" y="216" text-anchor="middle" fill="#94a3b8" font-size="11">เทียบยอดบนร้าน</text>
+    <text x="570" y="233" text-anchor="middle" fill="#94a3b8" font-size="11">(มีของ Lazada แล้ว)</text>
+
+    <rect x="470" y="310" width="200" height="60" rx="8" fill="#161b27" stroke="#64748b" stroke-dasharray="4 3"/>
+    <text x="570" y="334" text-anchor="middle" fill="#94a3b8" font-weight="600" font-size="13">Webhook API</text>
+    <text x="570" y="354" text-anchor="middle" fill="#64748b" font-size="10.5">ขาเข้า · ตอบ 202 → คิว (มีอยู่แล้ว)</text>
+
+    <line x1="385" y1="85" x2="467" y2="85" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arp)"/>
+    <line x1="385" y1="200" x2="467" y2="200" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar)"/>
+    <path d="M470,255 C430,280 420,300 388,305" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+    <path d="M240,305 C200,305 190,250 162,238" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+
+    <!-- ขวาสุด: Marketplaces -->
+    <rect x="740" y="40" width="130" height="40" rx="6" fill="#1e2535" stroke="#f97316"/>
+    <text x="805" y="65" text-anchor="middle" fill="#f97316" font-size="13" font-weight="600">Shopee</text>
+    <rect x="740" y="115" width="130" height="40" rx="6" fill="#1e2535" stroke="#f59e0b"/>
+    <text x="805" y="140" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="600">Lazada</text>
+    <rect x="740" y="190" width="130" height="40" rx="6" fill="#1e2535" stroke="#e2e8f0"/>
+    <text x="805" y="215" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="600">TikTok Shop</text>
+    <line x1="670" y1="60" x2="737" y2="60" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar)"/>
+    <line x1="670" y1="135" x2="737" y2="135" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar)"/>
+    <line x1="670" y1="210" x2="737" y2="210" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar)"/>
+    <path d="M805,232 C805,330 720,340 673,340" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+    <text x="790" y="300" text-anchor="middle" fill="#64748b" font-size="10">event จากร้าน (ขาเข้า)</text>
+
+    <text x="440" y="392" text-anchor="middle" fill="#f59e0b" font-size="10.5">ผลการส่ง + ยอดจริงบนร้าน กลับผ่าน RabbitMQ → สถานะ sync ใน OMS</text>
+  </svg>
+  <p style="font-size:13px">ม่วง = คำสั่ง listing จาก PIM · เทา = ยอดสต็อกจาก OMS · ส้มประ = ผลการส่งกลับ (ยังไม่มีในระบบ) · กล่องเทาประ = ขาเข้าที่มีอยู่แล้ว (marketplace → Webhook API → คิว → Worker → OMS) · OMS และ PIM <b>ไม่ยิง HTTP เข้า Webhook ตรง</b> ส่งผ่านคิวเท่านั้น (ตาม ADR-016)</p>
+</section>
+
+<section id="lot">
+  <h2>การจัดการล็อต <span class="badge badge-wms">WMS</span></h2>
+  <p>ล็อตคือของ SKU เดียวกันที่รับเข้ามาพร้อมกัน แต่ละล็อตมีเลขล็อต วันหมดอายุ และวันรับเข้า สต็อกถูกนับละเอียดถึงระดับ <b>ล็อต × ตำแหน่ง (bin)</b></p>
+  <div class="tabs">
+    <button class="tab active" data-tab="strategy">วิธีหยิบ</button>
+    <button class="tab" data-tab="life">เส้นทางของล็อต</button>
+    <button class="tab" data-tab="return">ของคืน</button>
+  </div>
+  <div id="tab-strategy" class="tab-content active">
+    <table class="data-table">
+      <thead><tr><th>สินค้า (flag จาก PIM)</th><th>วิธีหยิบ</th><th>เรียงตาม</th></tr></thead>
+      <tbody>
+        <tr><td><code>expiry_tracked</code></td><td><b>FEFO</b> หมดอายุก่อนออกก่อน</td><td>วันหมดอายุ แล้วตามด้วยวันรับเข้า</td></tr>
+        <tr><td><code>lot_tracked</code> (ไม่มีวันหมดอายุ)</td><td><b>FIFO</b> เข้าก่อนออกก่อน</td><td>วันรับเข้า</td></tr>
+        <tr><td>ไม่ติดตามล็อต</td><td>ใช้ยอดรวม</td><td>—</td></tr>
+        <tr><td><code>serial_tracked</code></td><td>เพิ่มการติดตามรายชิ้น</td><td>สแกนตอนรับเข้าและตอนส่ง</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="tab-life" class="tab-content">
+    <table class="data-table">
+      <thead><tr><th>ขั้น</th><th>เกิดอะไรขึ้น</th><th>ผลต่อสต็อก</th></tr></thead>
+      <tbody>
+        <tr><td>รับเข้า</td><td>บันทึกเลขล็อต/วันหมดอายุ แล้วกักไว้ที่ QC-HOLD</td><td>ยังขายไม่ได้</td></tr>
+        <tr><td>QC ผ่าน + วางเข้า bin</td><td>ล็อตเปลี่ยนเป็น available</td><td>มีจริง ＋</td></tr>
+        <tr><td>ออเดอร์ยืนยัน (300)</td><td>จองแบบ soft ยังไม่เลือกล็อต</td><td>จองแล้ว ＋</td></tr>
+        <tr><td>เริ่มหยิบ</td><td>ระบบเลือกล็อตตาม FEFO/FIFO แล้วล็อกไว้</td><td>—</td></tr>
+        <tr><td>หยิบไปโต๊ะแพ็ค</td><td>ของยังอยู่ในคลัง</td><td>—</td></tr>
+        <tr><td>ขนส่งรับของ (500)</td><td>ตัดสต็อกจริง</td><td>มีจริง − · จองแล้ว −</td></tr>
+        <tr><td>ยกเลิก</td><td>คืนยอดที่จอง ถ้าหยิบแล้วก็ย้ายกลับเข้า bin</td><td>จองแล้ว −</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="tab-return" class="tab-content">
+    <p>ของคืน<b>ต้องเปิดล็อตใหม่เสมอ</b> (<code>{ล็อตเดิม}-R1</code>) ห้ามบวกกลับเข้าล็อตเดิม เพราะของผ่านมือลูกค้ามาแล้ว ถ้ามี recall จะแยกไม่ออก</p>
+    <table class="data-table">
+      <thead><tr><th>เกรด (QC)</th><th>การจัดการ (ต้องมีคนอนุมัติ)</th><th>นับเป็น "ขายได้"</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td>ขายได้ตามปกติ</td><td><span class="st st-ok">นับ</span></td></tr>
+        <tr><td>B</td><td>ขายลดราคา</td><td><span class="st st-ok">นับ</span></td></tr>
+        <tr><td>C</td><td>เก็บเป็นของเสีย หรือทำลาย</td><td><span class="st st-err">ไม่นับ</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="control">
+  <h2>กลไกคุมสต็อกให้มีประสิทธิภาพ</h2>
+  <table class="data-table">
+    <thead><tr><th>กลไก</th><th>ช่วยอะไร</th></tr></thead>
+    <tbody>
+      <tr><td>แยกตัวเลข <b>มีจริง / จองแล้ว / ขายได้</b> (ขายได้ = มีจริง − จองแล้ว)</td><td>ไม่ขายเกินของที่มี</td></tr>
+      <tr><td>ล็อกแถวข้อมูล (<code>FOR UPDATE</code>) + ห้ามยอดติดลบที่ระดับฐานข้อมูล</td><td>ออเดอร์ที่เข้าพร้อมกันไม่ทำให้สต็อกติดลบ</td></tr>
+      <tr><td>FEFO/FIFO + ช่วงห้ามจ่าย (blockout) ของล็อตใกล้หมดอายุ</td><td>ไม่ส่งของหมดอายุให้ลูกค้า ลดของเสียค้างคลัง</td></tr>
+      <tr><td>QC gate</td><td>ของที่ยังไม่ผ่านตรวจขายไม่ได้</td></tr>
+      <tr><td>จองก่อน แล้วค่อยเลือกล็อตตอนเริ่มหยิบ</td><td>หลายออเดอร์ในใบหยิบเดียวไม่แย่งล็อตเดียวกัน</td></tr>
+      <tr><td>ทุกการเปลี่ยนยอดต้องบันทึกเป็น movement ห้ามแก้ยอดตรง</td><td>ตรวจย้อนได้ทุกชิ้น</td></tr>
+      <tr><td>ช่องหยิบ 1 ล็อตต่อช่อง + งานเติมของ</td><td>หน้างานหยิบตาม FEFO ได้จริง</td></tr>
+      <tr><td>นับสต็อก (cycle count) + job กระทบยอด</td><td>ยอดในระบบตรงกับของในคลัง</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="options">
+  <h2>เปรียบเทียบ 3 แบบ: ใครเป็นคนส่ง "ยอดสต็อก" ขึ้นร้าน</h2>
+  <p>PIM สร้างสินค้าและเอาขึ้น marketplace ส่วน WMS ดูแลล็อตและสต็อก โดยมี Webhook เป็นตัวกลางที่คุยกับ marketplace</p>
+  <table class="data-table">
+    <thead><tr><th>แบบ</th><th>Flow</th><th>ข้อดี</th><th>ข้อเสีย</th></tr></thead>
+    <tbody>
+      <tr><td><b>1. ส่งผ่าน PIM</b></td><td>WMS → PIM → Webhook → ร้าน</td><td>PIM เป็นเจ้าของ listing เพียงคนเดียว</td><td>เพิ่มอีกหนึ่งทอด ยอดขึ้นร้านช้าลง · ถ้า PIM ล่ม ยอดจะไม่อัปเดตจนขายเกินได้ · ต้องรอทีม PIM ทำให้ · <b>ทางเดิมที่เขียนลง <code>pim.channel_mappings</code> ใช้ไม่ได้แล้วเมื่อ PIM แยกฐานข้อมูล</b></td></tr>
+      <tr style="background:#10b98111"><td><b>2. แบ่งหน้าที่</b><br><span class="st st-ok">รวมเข้าแบบที่ 3</span></td><td>PIM → Webhook (ข้อมูลสินค้า)<br>WMS → OMS → Webhook (ยอดสต็อก)</td><td><b>เร็วที่สุด</b> เพราะออเดอร์ การจอง และการส่งยอดอยู่ระบบเดียว · ไม่ขึ้นกับว่า PIM ล่มหรือไม่ · Webhook หา mapping เองได้</td><td>ต้องตกลงให้ชัดว่า PIM ห้ามส่งยอดสต็อก</td></tr>
+      <tr style="background:#38bdf811"><td><b>3. Inventory Sync กลาง</b><br><span class="st st-ok">⭐ แนวทางที่เลือก</span><br><span style="font-size:12px">เริ่มเป็นโมดูลใน OMS</span></td><td>WMS → Inventory Sync → ตัวเชื่อมแต่ละช่องทาง</td><td>ยืดหยุ่นที่สุด รองรับเว็บไซต์ POS B2B ERP หรือช่องทางขายอื่น · ทุกช่องทางใช้กฎแบ่งยอดชุดเดียวกัน</td><td>ถ้าสร้างเป็น service ใหม่ตั้งแต่วันนี้ ต้องดูแล deploy และฐานข้อมูลเพิ่ม ทั้งที่ยังมีช่องทางเดียว</td></tr>
+    </tbody>
+  </table>
+  <div class="callout callout-info"><span class="callout-icon">⭐</span><div class="callout-body"><b>เริ่มจากแบบที่ 2 แล้วโตเป็นแบบที่ 3:</b> ยอดสต็อกผูกกับออเดอร์ (จอง/ตัด) ซึ่งเกิดใน OMS/WMS คนที่รู้ตัวเลขก่อนจึงควรเป็นคนส่ง ระบบแบบ BigSeller และ Zort ก็แบ่งหน้าที่แบบนี้ · ทำตัวแบ่งยอดเป็น<b>โมดูลใน OMS ที่ขอบเขตชัด</b> (รับ event เข้า ส่งคิวออก ไม่ join ตารางคนอื่น) เมื่อมีช่องทางอื่นจึงยกออกเป็น service แยกได้โดยไม่ต้องรื้อ (ดูหัวข้อถัดไป)</div></div>
+</section>
+
+<section id="allocator">
+  <h2>Inventory Sync: แยก 3 หน้าที่ <span class="badge badge-wms">WMS</span> <span class="badge badge-oms">OMS</span> <span class="badge badge-infra">Connector</span></h2>
+  <p>WMS เป็นเจ้าของยอดสต็อก (ADR-027: <i>"Inventory เป็น source of truth ที่ <code>wms-api</code>"</i>) แต่<b>ใครเป็นคนแบ่งยอดให้แต่ละช่องทาง</b>เป็นอีกหน้าที่หนึ่ง</p>
+  <svg viewBox="0 0 880 280" width="100%" role="img" aria-label="แยก 3 หน้าที่ WMS ตัวแบ่งยอด และตัวเชื่อมแต่ละช่องทาง">
+    <defs>
+      <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    </defs>
+    <rect x="10" y="80" width="190" height="110" rx="8" fill="#1e2535" stroke="#10b981"/>
+    <text x="105" y="108" text-anchor="middle" fill="#10b981" font-weight="600" font-size="14">WMS (ยอดจริง)</text>
+    <text x="105" y="132" text-anchor="middle" fill="#94a3b8" font-size="11">ล็อต × bin → ยอดขายได้</text>
+    <text x="105" y="150" text-anchor="middle" fill="#94a3b8" font-size="11">แยกตามกลุ่มอายุล็อต</text>
+    <text x="105" y="172" text-anchor="middle" fill="#64748b" font-size="10.5">ไม่รู้จักร้าน/ช่องทาง</text>
+
+    <rect x="290" y="60" width="230" height="150" rx="8" fill="#161b27" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="405" y="86" text-anchor="middle" fill="#38bdf8" font-weight="600" font-size="14">ตัวแบ่งยอดต่อช่องทาง</text>
+    <text x="405" y="104" text-anchor="middle" fill="#64748b" font-size="10.5">เริ่มเป็นโมดูลใน OMS → แยก service ทีหลัง</text>
+    <text x="405" y="132" text-anchor="middle" fill="#94a3b8" font-size="11">buffer · โควตาต่อช่องทาง/ร้าน</text>
+    <text x="405" y="152" text-anchor="middle" fill="#94a3b8" font-size="11">กฎล็อตต่อช่องทาง (อายุขั้นต่ำ)</text>
+    <text x="405" y="172" text-anchor="middle" fill="#94a3b8" font-size="11">sku_mappings · รายชื่อร้าน</text>
+    <text x="405" y="192" text-anchor="middle" fill="#94a3b8" font-size="11">สถานะ sync ต่อช่องทาง</text>
+
+    <line x1="200" y1="135" x2="287" y2="135" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar2)"/>
+    <text x="244" y="124" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="JetBrains Mono, monospace">available.changed</text>
+
+    <rect x="610" y="20" width="260" height="46" rx="6" fill="#1e2535" stroke="#818cf8"/>
+    <text x="740" y="40" text-anchor="middle" fill="#818cf8" font-weight="600" font-size="12.5">Webhook</text>
+    <text x="740" y="57" text-anchor="middle" fill="#94a3b8" font-size="10.5">Shopee · Lazada · TikTok (มีแล้ว)</text>
+    <rect x="610" y="82" width="260" height="40" rx="6" fill="#1e2535" stroke="#64748b" stroke-dasharray="4 3"/>
+    <text x="740" y="107" text-anchor="middle" fill="#94a3b8" font-size="12">Website connector (อนาคต)</text>
+    <rect x="610" y="138" width="260" height="40" rx="6" fill="#1e2535" stroke="#64748b" stroke-dasharray="4 3"/>
+    <text x="740" y="163" text-anchor="middle" fill="#94a3b8" font-size="12">POS / หน้าร้าน (อนาคต)</text>
+    <rect x="610" y="194" width="260" height="40" rx="6" fill="#1e2535" stroke="#64748b" stroke-dasharray="4 3"/>
+    <text x="740" y="219" text-anchor="middle" fill="#94a3b8" font-size="12">B2B / ERP / LINE (อนาคต)</text>
+
+    <path d="M520,110 C565,110 570,43 607,43" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar2)"/>
+    <path d="M520,125 C565,125 570,102 607,102" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar2)"/>
+    <path d="M520,145 C565,145 570,158 607,158" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar2)"/>
+    <path d="M520,160 C565,160 570,214 607,214" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar2)"/>
+    <text x="560" y="265" text-anchor="middle" fill="#64748b" font-size="10.5">ส่งผ่านคิว (RabbitMQ) · ยอดต่อร้าน/ช่องทาง</text>
+  </svg>
+  <table class="data-table">
+    <thead><tr><th>หน้าที่</th><th>เจ้าของ</th><th>เหตุผล</th></tr></thead>
+    <tbody>
+      <tr><td><b>ยอดจริงและล็อต</b></td><td><span class="badge badge-wms">WMS</span></td><td>source of truth ตาม ADR-027 · ประกาศแค่ว่ายอดขายได้ของ SKU ไหนเปลี่ยน (แยกตามกลุ่มอายุล็อต) ไม่ต้องรู้ว่ามีร้านหรือช่องทางอะไร</td></tr>
+      <tr><td><b>แบ่งยอดต่อช่องทาง</b> (Inventory Sync)</td><td><span class="badge badge-oms">OMS</span> (โมดูล) → service แยก</td><td>ต้องรู้รายชื่อร้าน, <code>sku_mappings</code> และกฎของแต่ละช่องทาง ซึ่ง ADR-027 ให้ OMS เป็นเจ้าของ (shops, integrations, SKU mapping)</td></tr>
+      <tr><td><b>ส่งขึ้นปลายทาง</b></td><td><span class="badge badge-infra">Connector</span> (Webhook ฯลฯ)</td><td>รู้แค่วิธีคุยกับปลายทางของตัวเอง ไม่ต้องรู้เรื่องสต็อก</td></tr>
+    </tbody>
+  </table>
+  <h3>ตัวแบ่งยอดดูแลอะไร</h3>
+  <ul>
+    <li><b>buffer และโควตาต่อช่องทาง/ร้าน:</b> เช่น หน้าร้าน POS ได้ยอดเต็ม ส่วน marketplace กันไว้ 2 ชิ้น</li>
+    <li><b>กฎล็อตต่อช่องทาง:</b> marketplace ที่กำหนดอายุคงเหลือขั้นต่ำจะได้ยอดเฉพาะล็อตที่อายุพอ ส่วนช่องทาง clearance ได้เฉพาะล็อตใกล้หมดอายุหรือของคืนเกรด B → <b>WMS ต้องส่งยอดแยกตามกลุ่มอายุล็อตมาด้วย</b> ไม่ใช่ส่งแค่ยอดรวมตัวเดียว</li>
+    <li><b>สถานะ sync ต่อช่องทาง:</b> ตาราง <code>channel_stock_sync_states</code> ที่ร่างไว้</li>
+  </ul>
+  <h3>ทำไมไม่สร้าง service ใหม่ตั้งแต่แรก</h3>
+  <ul>
+    <li>ตอนนี้มีช่องทางเดียวคือ marketplace แต่ service ใหม่ต้องมี deploy ฐานข้อมูล และคนดูแลเพิ่ม ขณะที่ทีมเล็ก</li>
+    <li>ถ้าทำเป็นโมดูลที่ขอบเขตชัด (รับ event เข้า ส่งคิวออก ไม่ join ตารางคนอื่น) ภายหลังยกออกเป็น service แยกได้โดยไม่ต้องรื้อ</li>
+    <li>มีจุดตั้งต้นในโค้ดแล้ว: <code>ChannelMappingAtpSyncBackgroundService</code> (FF-WH-117) แค่เปลี่ยนปลายทางจาก <code>pim.channel_mappings</code> เป็นส่งเข้าคิว และเพิ่มการส่งตามเหตุการณ์</li>
+  </ul>
+  <div class="callout callout-info"><span class="callout-icon">📏</span><div class="callout-body"><b>เกณฑ์ที่ควรแยกเป็น service:</b> มีช่องทางที่ไม่ใช่ marketplace ตั้งแต่ 2 ช่องทางขึ้นไป <b>หรือ</b> มีระบบนอก B1DX ต้องใช้ยอดเดียวกัน</div></div>
+</section>
+
+<section id="design">
+  <h2>ออกแบบโมดูล Inventory Sync ใน OMS (พร้อมแยกในอนาคต) <span class="badge badge-oms">OMS</span></h2>
+  <div class="callout callout-info"><span class="callout-icon">🏠</span><div class="callout-body"><b>หลักการ: "อยู่บ้านเดียวกัน แต่ไม่ใช้ของร่วมกัน"</b> วันนี้รันอยู่ในโปรแกรม OMS แต่ทำตัวเหมือนระบบแยกอยู่แล้ว วันที่คนใช้เยอะขึ้นจึงแค่ <b>ย้ายที่รัน</b> ไม่ต้องแก้ logic</div></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="d-struct">1. โครงสร้าง</button>
+    <button class="tab" data-tab="d-msg">2. ข้อความ</button>
+    <button class="tab" data-tab="d-data">3. ข้อมูล</button>
+    <button class="tab" data-tab="d-flow">4. การทำงาน</button>
+    <button class="tab" data-tab="d-api">5. API/หน้าจอ</button>
+  </div>
+
+  <div id="tab-d-struct" class="tab-content active">
+    <p>แยกตั้งแต่ระดับ project ใน repo <code>b1dx-oms-fulfillment-api</code> (ใช้แนวเดียวกับ <code>B1dx.OmsFulfillment.Worker.PimOutboxPublisher</code> ที่มีอยู่แล้ว)</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang-label">โครงสร้าง project</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code>b1dx-oms-fulfillment-api/src
+├─ B1dx.OmsFulfillment.Api                      ← host วันนี้ (เรียก AddInventorySync())
+├─ B1dx.OmsFulfillment.*                        ← OMS เดิม
+├─ B1dx.OmsFulfillment.Worker.PimOutboxPublisher ← มีอยู่แล้ว: ตัวอย่าง worker แยก
+│
+├─ B1dx.InventorySync.Contracts       ← ข้อความเข้า-ออก (ใช้ร่วมกับ WMS / Webhook)
+├─ B1dx.InventorySync.Core            ← กฎคิดยอด, buffer, กฎล็อต (ไม่มี DB, ไม่มี framework)
+├─ B1dx.InventorySync.Infrastructure  ← DbContext ของตัวเอง, consumer/publisher คิว, job
+└─ (อนาคต) B1dx.InventorySync.Worker  ← host แยก: เรียก AddInventorySync() บรรทัดเดียวกัน</code></pre>
+    </div>
+    <div class="callout callout-warning"><span class="callout-icon">🚧</span><div class="callout-body"><b>กติกาบังคับ:</b> project <code>B1dx.InventorySync.*</code> <b>ห้ามอ้างถึง <code>B1dx.OmsFulfillment.*</code></b> มี test ที่ fail ทันทีถ้ามีใครเพิ่ม reference (แนวเดียวกับ fitness test ใน ADR-027)</div></div>
+  </div>
+
+  <div id="tab-d-msg" class="tab-content">
+    <p>ข้อมูลเข้า-ออกผ่าน<b>ข้อความในคิวเท่านั้น</b> ไม่อ่านตาราง OMS/WMS ตรง</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang-label">ข้อความ (ร่าง)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code>เข้า
+ available.changed    {tenant, productId, warehouseId, bucket*, qty, seq}  ← WMS
+ listing.changed      {tenant, shopId, channel, productId, active}          ← OMS / Webhook
+ rule.changed         {tenant, scope, buffer, quota, minShelfLifeDays}      ← หน้าตั้งค่า
+
+ออก
+ stock.update         {tenant, shopId, channel, productId, sku, qty, seq}   → Webhook
+
+เข้า (ผลกลับ)
+ stock.update.result  {tenant, shopId, sku, seq, status, error, marketplaceQty}
+
+* bucket = กลุ่มอายุล็อต เช่น ok / near-expiry / grade-B → ใช้กับกฎล็อตต่อช่องทาง</code></pre>
+    </div>
+    <div class="callout callout-info"><span class="callout-icon">🔌</span><div class="callout-body"><b>ช่วงเปลี่ยนผ่าน (วันนี้ WMS ยังไม่ส่ง event):</b> ให้ OMS มี <b>adapter ตัวเล็ก</b> อยู่ฝั่ง OMS ที่เรียก <code>IAtpQuery</code> แล้ว publish <code>available.changed</code> เข้าคิว ตัวโมดูล<b>ไม่เคยเรียก <code>IAtpQuery</code> เอง</b> เมื่อ WMS แยกตามเฟส 4 ของ ADR-027 ก็แค่ปลด adapter แล้วให้ WMS เป็นคนส่ง event นี้แทน</div></div>
+  </div>
+
+  <div id="tab-d-data" class="tab-content">
+    <p>schema ของตัวเอง <code>inventory_sync</code></p>
+    <table class="data-table">
+      <thead><tr><th>ตาราง</th><th>เก็บอะไร</th></tr></thead>
+      <tbody>
+        <tr><td><code>availability_snapshots</code></td><td>ยอดขายได้ล่าสุดต่อ SKU × คลัง × กลุ่มอายุล็อต + <code>seq</code></td></tr>
+        <tr><td><code>channel_listings</code></td><td>สำเนาว่าสินค้าไหนลงร้านไหน (ได้จาก event ไม่ join ตาราง OMS)</td></tr>
+        <tr><td><code>allocation_rules</code></td><td>buffer, "เหลือ ≤ N แสดง 0", โควตา, อายุล็อตขั้นต่ำ (ต่อ SKU / ร้าน / ช่องทาง)</td></tr>
+        <tr><td><code>pending_pushes</code></td><td>ยอดที่รอส่ง + เวลาครบกำหนด (ใช้รวบเหตุการณ์ในช่วง 3–5 วินาที)</td></tr>
+        <tr><td><code>channel_stock_sync_states</code></td><td>ส่งไปเท่าไหร่, เมื่อไหร่, สำเร็จหรือ error, ยอดจริงบนร้าน</td></tr>
+        <tr><td>inbox / outbox</td><td>กันข้อความซ้ำหรือหาย</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>ทุกตารางมี <code>tenant_id</code> แบบ non-null และใช้ snake_case</li>
+      <li><b>ใช้ connection string แยก key</b> (<code>ConnectionStrings:InventorySync</code>) วันนี้ชี้ฐานข้อมูลเดิม วันหน้าชี้ฐานข้อมูลใหม่ได้ทันที</li>
+      <li>migrations แยกชุด ไม่ปนกับ OMS</li>
+    </ul>
+  </div>
+
+  <div id="tab-d-flow" class="tab-content">
+    <ol class="steps">
+      <li><b>รับข้อความ</b> <code>available.changed</code> / <code>listing.changed</code> / <code>rule.changed</code> แล้วอัปเดต snapshot (ทิ้งข้อความที่ <code>seq</code> เก่ากว่า)</li>
+      <li><b>คิดยอดต่อร้าน:</b> ยอด = Σ ยอดของกลุ่มอายุล็อตที่ช่องทางนี้รับ − buffer → ตัดตามโควตา → ไม่ต่ำกว่า 0</li>
+      <li><b>ยอดไม่เปลี่ยน</b>จากที่ส่งล่าสุด → จบ · <b>ยอดเปลี่ยน</b> → ใส่ <code>pending_pushes</code> (ครบกำหนด = ตอนนี้ + 3 วินาที ถ้ามีอยู่แล้วให้ทับด้วยยอดใหม่)</li>
+      <li><b>job ทุก 1 วินาที</b> หยิบรายการที่ครบกำหนด → publish <code>stock.update</code></li>
+      <li><b>รับ</b> <code>stock.update.result</code> → อัปเดตสถานะ sync</li>
+      <li><b>job เทียบยอด</b>ทุก 1–5 นาที + <b>job ตอนเที่ยงคืน</b> (ล็อตเปลี่ยนกลุ่มอายุ)</li>
+    </ol>
+  </div>
+
+  <div id="tab-d-api" class="tab-content">
+    <ul>
+      <li>endpoint อยู่ใต้ <code>/api/inventory-sync/*</code> ทั้งหมด (กฎ, สถานะ sync)</li>
+      <li>วันนี้ map เข้า OMS API ส่วนวันหน้าให้ gateway ชี้ path นี้ไป host ใหม่ <b>FE ไม่ต้องแก้</b></li>
+      <li>permission แยกของตัวเอง เช่น <code>inventory-sync.view</code> และ <code>inventory-sync.manage</code></li>
+    </ul>
+  </div>
+
+  <h3>เส้นทางขยายเมื่อคนใช้เยอะขึ้น</h3>
+  <svg viewBox="0 0 880 130" width="100%" role="img" aria-label="เส้นทางขยาย A ใน OMS API, B worker แยก, C ฐานข้อมูลของตัวเอง, D repo ของตัวเอง">
+    <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
+    <rect x="10" y="25" width="190" height="80" rx="8" fill="#1e2535" stroke="#10b981" stroke-width="2"/>
+    <text x="105" y="52" text-anchor="middle" fill="#10b981" font-weight="600" font-size="14">A · วันนี้</text>
+    <text x="105" y="74" text-anchor="middle" fill="#94a3b8" font-size="11.5">โมดูลใน OMS API</text>
+    <text x="105" y="92" text-anchor="middle" fill="#64748b" font-size="10.5">ฐานข้อมูลเดิม</text>
+    <rect x="230" y="25" width="190" height="80" rx="8" fill="#1e2535" stroke="#38bdf8"/>
+    <text x="325" y="52" text-anchor="middle" fill="#38bdf8" font-weight="600" font-size="14">B</text>
+    <text x="325" y="74" text-anchor="middle" fill="#94a3b8" font-size="11.5">worker แยก (repo เดิม)</text>
+    <text x="325" y="92" text-anchor="middle" fill="#64748b" font-size="10.5">ฐานข้อมูลเดิม</text>
+    <rect x="450" y="25" width="190" height="80" rx="8" fill="#1e2535" stroke="#818cf8"/>
+    <text x="545" y="52" text-anchor="middle" fill="#818cf8" font-weight="600" font-size="14">C</text>
+    <text x="545" y="74" text-anchor="middle" fill="#94a3b8" font-size="11.5">ฐานข้อมูลของตัวเอง</text>
+    <text x="545" y="92" text-anchor="middle" fill="#64748b" font-size="10.5">เปลี่ยน connection string</text>
+    <rect x="670" y="25" width="200" height="80" rx="8" fill="#1e2535" stroke="#a78bfa"/>
+    <text x="770" y="52" text-anchor="middle" fill="#a78bfa" font-weight="600" font-size="14">D</text>
+    <text x="770" y="74" text-anchor="middle" fill="#94a3b8" font-size="11.5">repo ของตัวเอง</text>
+    <text x="770" y="92" text-anchor="middle" fill="#64748b" font-size="10.5">ย้ายโฟลเดอร์ InventorySync.*</text>
+    <line x1="200" y1="65" x2="227" y2="65" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar4)"/>
+    <line x1="420" y1="65" x2="447" y2="65" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar4)"/>
+    <line x1="640" y1="65" x2="667" y2="65" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar4)"/>
+    <text x="440" y="124" text-anchor="middle" fill="#64748b" font-size="10.5">ทุกขั้นไม่ต้องแก้ logic — เปลี่ยนแค่ที่รัน / connection string / ที่เก็บโค้ด</text>
+  </svg>
+  <table class="data-table">
+    <thead><tr><th>ขั้น</th><th>อยู่ที่ไหน</th><th>ต้องเปลี่ยนอะไร</th><th>ย้ายเมื่อ</th></tr></thead>
+    <tbody>
+      <tr><td><b>A (วันนี้)</b></td><td>ใน OMS API</td><td>—</td><td>—</td></tr>
+      <tr><td><b>B</b></td><td>worker แยกใน repo เดิม ใช้ฐานข้อมูลเดิม</td><td>สร้าง host ใหม่ + <code>AddInventorySync()</code> แล้วปิดใน API</td><td>ยอดขึ้นร้านช้ากว่า ~10 วินาที (p95) หรือคิวค้างเกิน 1 นาที หรือแย่ง CPU กับ API</td></tr>
+      <tr><td><b>C</b></td><td>ฐานข้อมูลของตัวเอง</td><td>เปลี่ยน connection string + ย้ายข้อมูล schema <code>inventory_sync</code></td><td>ฐานข้อมูลกลางเริ่มหนัก</td></tr>
+      <tr><td><b>D</b></td><td>repo ของตัวเอง</td><td>ย้ายโฟลเดอร์ <code>B1dx.InventorySync.*</code></td><td>มีทีมดูแลแยก หรือมีช่องทางที่ไม่ใช่ marketplace ≥ 2</td></tr>
+    </tbody>
+  </table>
+
+  <h3>ตัวชี้วัดที่ต้องมีตั้งแต่วันแรก (บอกว่าเมื่อไหร่ต้องขยาย)</h3>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-value" style="font-size:16px;color:var(--color-oms)">p50 / p95</div><div class="stat-label">เวลาจากยอดเปลี่ยน → ถึงร้าน</div></div>
+    <div class="stat-card"><div class="stat-value" style="font-size:16px;color:var(--color-infra)">queue lag</div><div class="stat-label">ข้อความค้างในคิว + อายุข้อความเก่าสุด</div></div>
+    <div class="stat-card"><div class="stat-value" style="font-size:16px;color:var(--status-error)">fail rate</div><div class="stat-label">สัดส่วนการส่งที่ล้มเหลวต่อร้าน</div></div>
+    <div class="stat-card"><div class="stat-value" style="font-size:16px;color:var(--status-warning)">drift</div><div class="stat-label">จำนวนร้าน×SKU ที่ยอดไม่ตรงจากรอบเทียบยอด</div></div>
+  </div>
+</section>
+
+<section id="pim">
+  <h2>PIM → OMS <span class="badge badge-pim">PIM</span> <span class="badge badge-oms">OMS</span></h2>
+  <p>PIM แยกเป็นอีกโปรเจคแล้ว ฝั่งเรามองว่าเป็น<b>ระบบภายนอกที่ส่งข้อมูลสินค้ามาให้</b> หน้าที่ของเราคือรับข้อมูล เก็บไว้ในฐานข้อมูลของเราเอง แล้วนำไปใช้</p>
+  <div class="callout callout-info"><span class="callout-icon">🔑</span><div class="callout-body"><b>ใช้ ID ของ OMS เป็นหลัก:</b> ทุกอย่างในระบบเรา (ออเดอร์, <code>sku_mappings</code>, wave, สต็อก/ล็อต) อ้างถึง <code>oms.products.id</code> อย่างเดียว ส่วน <code>pim_variant_id</code> เก็บเป็นคอลัมน์อ้างอิง (unique ต่อ tenant) ถ้า PIM เปลี่ยนแปลงระบบเราก็ไม่กระทบ และวิธีนี้แก้บั๊ก #2793 ได้ตรงจุด</div></div>
+  <h3>แบ่งว่าใครแก้ field ไหน</h3>
+  <table class="data-table">
+    <thead><tr><th>ข้อมูล</th><th>เจ้าของ</th><th>ใน OMS</th></tr></thead>
+    <tbody>
+      <tr><td>ชื่อ, รูป, SKU, บาร์โค้ด, <code>packaging_json</code>, flag ล็อต/วันหมดอายุ/serial</td><td><span class="badge badge-pim">PIM</span></td><td>ดูได้อย่างเดียว</td></tr>
+      <tr><td>Listing บน marketplace (สร้าง, ราคา, รายละเอียด)</td><td><span class="badge badge-pim">PIM</span> ผ่าน Webhook</td><td>ไม่เกี่ยว</td></tr>
+      <tr><td><b>ยอดสต็อกบน marketplace</b></td><td><span class="badge badge-oms">OMS</span> ผ่าน Webhook</td><td>ส่งอัตโนมัติ · <b>PIM ห้ามส่ง</b></td></tr>
+      <tr><td>การจับคู่ SKU ของ marketplace (<code>sku_mappings</code>)</td><td><span class="badge badge-oms">OMS</span></td><td>แก้ได้</td></tr>
+      <tr><td>สต็อก ล็อต และตำแหน่ง</td><td><span class="badge badge-wms">WMS</span></td><td>ปรับยอดผ่าน movement</td></tr>
+      <tr><td>ค่าที่ใช้หน้างาน (ขนาดกล่อง, bin ประจำ)</td><td><span class="badge badge-oms">OMS</span>/<span class="badge badge-wms">WMS</span></td><td>แก้ได้</td></tr>
+    </tbody>
+  </table>
+  <h3>ตัวรับข้อมูลฝั่ง OMS ต้อง</h3>
+  <ul>
+    <li>upsert ด้วย <code>pim_variant_id</code> รับข้อมูลซ้ำได้โดยไม่เพี้ยน และทิ้งข้อมูลเวอร์ชันที่เก่ากว่า</li>
+    <li>ถ้าสินค้าถูกลบใน PIM ให้ mark inactive แทนการลบจริง เพราะออเดอร์เก่ายังอ้างถึงอยู่</li>
+    <li>ดึงข้อมูลทั้งหมดครั้งแรก แล้วมี job เทียบข้อมูลเป็นระยะ</li>
+    <li>ปลด bridge เดิม (<code>PimProductSyncSql</code>) ที่คัดลอกสินค้าแล้วสร้าง uuid ใหม่</li>
+  </ul>
+  <h3>ต้องตกลงกับทีม PIM</h3>
+  <table class="data-table">
+    <thead><tr><th>เรื่อง</th><th>ต้องได้คำตอบ</th></tr></thead>
+    <tbody>
+      <tr><td>ช่องทางส่งข้อมูล</td><td>event (RabbitMQ), webhook หรือให้เราดึงจาก API + API สำหรับดึงข้อมูลตั้งต้นทั้งหมด</td></tr>
+      <tr><td>Field ขั้นต่ำ</td><td>variant id, SKU, ชื่อ, รูป, บาร์โค้ด, <code>packaging_json</code>, <code>lot_tracked</code>, <code>expiry_tracked</code>, <code>serial_tracked</code></td></tr>
+      <tr><td>ลำดับเวอร์ชัน</td><td><code>version</code> หรือ <code>updated_at</code> ที่เรียงลำดับได้แน่นอน</td></tr>
+      <tr><td>การลบ/ปิดสินค้า</td><td>ส่งมาในรูปแบบไหน</td></tr>
+      <tr><td>Tenant</td><td>tenant ของ PIM จับคู่กับ tenant ของเราอย่างไร</td></tr>
+      <tr><td>สภาพแวดล้อมทดสอบ</td><td>มี dev/sandbox ให้ใช้หรือไม่</td></tr>
+      <tr><td><b>ยอดสต็อกบนร้าน</b></td><td><b>PIM หยุดส่งยอดสต็อกขึ้น marketplace</b> ให้ OMS เป็นผู้ส่งเพียงคนเดียว (ข้อนี้สำคัญที่สุด)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="mp">
+  <h2>Sync ขึ้น Marketplace <span class="badge badge-shopee">Shopee</span> <span class="badge badge-lazada">Lazada</span> <span class="badge badge-tiktok">TikTok</span></h2>
+  <div class="callout callout-warning"><span class="callout-icon">⚠️</span><div class="callout-body"><b>Marketplace ไม่รู้จักล็อต</b> รับยอดได้แค่ตัวเลขเดียวต่อ SKU ล็อตจึงเป็นข้อมูลภายในของเรา และเมื่อล็อตหนึ่งหมดอายุ ยอดบนร้านต้องลดลงเองอัตโนมัติ</div></div>
+  <div class="code-block">
+    <div class="code-header"><span class="lang-label">สูตรยอดที่ส่งขึ้น marketplace</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code>ยอดส่งขึ้นร้าน = max(0,
+    Σ มีจริง ของล็อตที่ขายได้
+  − Σ จองแล้ว
+  − ยอดกันไว้ (buffer)
+)
+
+ล็อตที่ไม่นับ: รอ QC · หมดอายุ · เข้าช่วงห้ามจ่าย · ของคืนเกรด C
+* ดึงยอดสดจาก WMS ทุกครั้งที่จะส่ง ห้ามใช้ตัวเลขที่ติดมากับ event</code></pre>
+  </div>
+  <h3>4 ส่วนที่ต้องมี</h3>
+  <table class="data-table">
+    <thead><tr><th>#</th><th>ส่วน</th><th>ทำอะไร</th><th>สถานะ</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>คำนวณยอดขายได้</b></td><td><code>IAtpQuery</code> คิดจากล็อตที่ขายได้</td><td><span class="st st-warn">มีแล้ว แต่ตัวเลขยังผิด</span></td></tr>
+      <tr><td>2</td><td><b>ตัวจุดให้ส่งยอด</b></td><td>ยิงเมื่อสต็อกเปลี่ยน (จอง/ตัด/วางเข้า bin/ปรับยอด/ล็อตหมดอายุ) และรวบเหตุการณ์ที่ถี่ ๆ ให้เหลือครั้งเดียว + job เทียบยอดทุก 30 วินาทีกันพลาด</td><td><span class="st st-info">มี job ทุก 30 วิแล้ว (FF-WH-117) · ยังไม่มีแบบตามเหตุการณ์</span></td></tr>
+      <tr><td>3</td><td><b>ตัวส่งขึ้น marketplace</b></td><td>OMS ส่งข้อความ <code>stock.update</code> ผ่าน RabbitMQ → <b>Webhook</b> หา item_id/model_id, ส่งเฉพาะยอดล่าสุด, คุม rate limit แล้วเรียก API อัปเดตสต็อก (ดูหัวข้อถัดไป)</td><td><span class="st st-err">Webhook ยังไม่มีส่วนส่งยอด</span></td></tr>
+      <tr><td>4</td><td><b>อ่านสถานะกลับ</b></td><td>Webhook ส่ง <code>stock.update.result</code> กลับมา และเทียบยอดจริงบนร้านเป็นระยะ เผื่อมีคนแก้ยอดเองใน Seller Center จากนั้น OMS เก็บสถานะต่อร้านต่อ SKU</td><td><span class="st st-warn">มีการเทียบยอดของ Lazada แล้ว</span></td></tr>
+    </tbody>
+  </table>
+  <h3>ตารางสถานะ sync (ร่าง)</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="lang-label">sql (ร่าง — ยังไม่ใช่ design สุดท้าย)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code>CREATE TABLE channel_stock_sync_states (
+  id                uuid PRIMARY KEY,
+  tenant_id         uuid NOT NULL,
+  channel_mapping_id uuid NOT NULL,     -- ร้าน × SKU
+  product_id        uuid NOT NULL,      -- oms.products.id
+  pushed_qty        int,                -- ยอดล่าสุดที่ส่งขึ้นไป
+  pushed_at_utc     timestamptz,
+  push_status       text NOT NULL,      -- pending | success | failed
+  last_error        text,
+  marketplace_qty   int,                -- ยอดจริงที่ดึงกลับมาจาก marketplace
+  checked_at_utc    timestamptz,
+  UNIQUE (tenant_id, channel_mapping_id)
+);</code></pre>
+  </div>
+</section>
+
+<section id="webhook">
+  <h2>Webhook เป็นตัวกลาง <span class="badge badge-infra">Webhook</span></h2>
+  <h3>สิ่งที่มีอยู่แล้ว (เช็กจาก <code>b1dx-marketplace-webhook</code> 2026-12-10)</h3>
+  <table class="data-table">
+    <thead><tr><th>ความสามารถ</th><th>ไฟล์</th><th>ใช้ต่อได้อย่างไร</th></tr></thead>
+    <tbody>
+      <tr><td>ดึงรายการสินค้าจากร้านมาเก็บพร้อมยอด stock</td><td><code>entity/product.go</code>, <code>repository/gorm_product.go</code></td><td>ใช้หา item_id/model_id จาก (ร้าน, SKU) <b>โดยไม่ต้องรอ mapping จาก PIM</b></td></tr>
+      <tr><td>เทียบยอดสต็อกของ Lazada</td><td><code>service/lazada_reconciliation_service.go</code> (<code>ReconcileInventory</code>)</td><td>ต่อยอดให้เทียบกับยอดขายได้ของ OMS และทำให้ครบ Shopee/TikTok</td></tr>
+      <tr><td>Client ของ Shopee / Lazada / TikTok พร้อม token และการเซ็นคำขอ</td><td><code>adapter/{shopee,lazada,tiktok}/client.go</code></td><td>เพิ่มเมธอดอัปเดตสต็อกลงใน client เดิม</td></tr>
+    </tbody>
+  </table>
+  <h3>Flow การส่งยอด</h3>
+  <table class="data-table">
+    <thead><tr><th>ขั้น</th><th>ใครทำ</th><th>รายละเอียด</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><span class="badge badge-oms">OMS</span></td><td>สต็อกเปลี่ยน → คำนวณยอดขายได้จากล็อตที่ขายได้ → ส่ง <code>stock.update</code></td></tr>
+      <tr><td>2</td><td><span class="badge badge-infra">Webhook</span></td><td>หา item_id/model_id จากตารางสินค้าที่ดึงจากร้าน</td></tr>
+      <tr><td>3</td><td><span class="badge badge-infra">Webhook</span></td><td>ส่งเฉพาะยอดล่าสุดต่อ SKU (ตาม <code>seq</code>) · rate limit ต่อร้าน · retry · ส่งข้อความที่ล้มเหลวเข้า DLQ</td></tr>
+      <tr><td>4</td><td><span class="badge badge-infra">Webhook</span></td><td>เรียก API อัปเดตสต็อกของแต่ละเจ้า (ต้องเช็กชื่อ endpoint ในเอกสาร API อีกที)</td></tr>
+      <tr><td>5</td><td><span class="badge badge-infra">Webhook</span></td><td>ส่ง <code>stock.update.result</code> กลับ + เทียบยอดจริงบนร้านเป็นระยะ</td></tr>
+      <tr><td>6</td><td><span class="badge badge-oms">OMS</span></td><td>เก็บสถานะ sync ต่อร้านต่อ SKU แล้วแสดงในหน้าสต็อก</td></tr>
+    </tbody>
+  </table>
+  <div class="code-block">
+    <div class="code-header"><span class="lang-label">json (ร่างข้อความ)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code>// OMS → Webhook : stock.update
+{ "tenantId": "…", "shopId": "…", "channel": "tiktok",
+  "productId": "…",          // oms.products.id
+  "sku": "A-001", "qty": 100,
+  "seq": 1734012345678,      // ใช้ทิ้งยอดที่เก่ากว่า
+  "idempotencyKey": "…" }
+
+// Webhook → OMS : stock.update.result
+{ "tenantId": "…", "shopId": "…", "sku": "A-001", "seq": 1734012345678,
+  "status": "success | failed", "error": null,
+  "marketplaceQty": 100, "pushedAtUtc": "2026-12-11T03:42:05Z" }</code></pre>
+  </div>
+  <h3>ข้อดีที่ได้จากการมี Webhook เป็นตัวกลาง</h3>
+  <ol>
+    <li><b>คุมเจ้าของ field ในจุดเดียว:</b> รับคำสั่งแก้ stock จาก OMS เท่านั้น ถ้า PIM ส่ง stock มาก็ทิ้งไป</li>
+    <li><b>ไม่ต้องรอทีม PIM สำหรับการส่งยอด:</b> mapping มีอยู่ใน Webhook แล้ว</li>
+    <li><b>token, rate limit และการ retry อยู่ที่เดียว:</b> ไม่ต้องสร้างซ้ำในหลายระบบ</li>
+    <li><b>ใช้งานเทียบยอดที่มีอยู่ต่อได้เลย:</b> ส่วนอ่านสถานะกลับมีของ Lazada ครึ่งหนึ่งแล้ว</li>
+  </ol>
+</section>
+
+<section id="screen">
+  <h2>หน้าจอที่ได้</h2>
+  <p>ต่อยอดจาก mockup <code>docs/mockups/stock-by-sku.html</code> หน้าเดียวเห็นทั้งล็อตและยอดของแต่ละร้าน</p>
+  <div class="mock">
+    <div class="head">
+      <div><b>SKU A-001</b> · ครีมกันแดด</div>
+      <div class="num">มีจริง <b>120</b> · จองแล้ว <b>20</b> · ขายได้ <b style="color:var(--color-wms)">100</b></div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>ล็อต</th><th>หมดอายุ</th><th>จำนวน</th><th>สถานะ</th></tr></thead>
+      <tbody>
+        <tr><td><code>L2501</code></td><td>2027-03</td><td>80</td><td><span class="st st-ok">ขายได้</span></td></tr>
+        <tr><td><code>L2412</code></td><td>2027-01</td><td>30</td><td><span class="st st-warn">ใกล้หมดอายุ (ห้ามจ่าย)</span></td></tr>
+        <tr><td><code>L2501-R1</code></td><td>2027-03</td><td>10</td><td><span class="st st-info">ของคืน · รอ QC</span></td></tr>
+      </tbody>
+    </table>
+    <table class="data-table">
+      <thead><tr><th>ร้าน</th><th>ยอดบนร้าน</th><th>sync ล่าสุด</th><th>สถานะ</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-shopee">Shopee</span> ร้าน X</td><td>100</td><td>10:42:05</td><td><span class="st st-ok">ตรงกัน</span></td></tr>
+        <tr><td><span class="badge badge-lazada">Lazada</span> ร้าน Y</td><td>95</td><td>10:41:30</td><td><span class="st st-warn">ไม่ตรง (ยอดจริงบนร้านต่างจากที่ส่ง)</span></td></tr>
+        <tr><td><span class="badge badge-tiktok">TikTok</span> ร้าน Z</td><td>100</td><td>10:42:06</td><td><span class="st st-err">error: token หมดอายุ</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:13px">ตัวเลขในตัวอย่างเป็นข้อมูลสมมติ</p>
+</section>
+
+<section id="lotideas">
+  <h2>ไอเดียเสริมเรื่องล็อต</h2>
+  <p>ใช้ได้กับทุกแบบ ค่อยเพิ่มหลังจากการส่งยอดพื้นฐานนิ่งแล้ว</p>
+  <table class="data-table">
+    <thead><tr><th>ไอเดีย</th><th>ทำอย่างไร</th><th>ประโยชน์</th></tr></thead>
+    <tbody>
+      <tr><td><b>ระบายล็อตใกล้หมดอายุ</b> ⭐</td><td>WMS แจ้ง PIM ว่าล็อตไหนเหลือ X วัน → PIM ทำ listing โปรโมชัน หรือปรับราคาเฉพาะช่วงนั้น</td><td>ลดของเสีย ได้เงินคืนแทนการทิ้ง (ได้ประโยชน์มากที่สุด แนะนำให้ทำก่อน)</td></tr>
+      <tr><td>ของคืนเกรด B</td><td>แยกเป็น listing "สินค้าสภาพดี ลดราคา" ใช้ยอดเฉพาะของล็อตเกรด B</td><td>ไม่ปนกับของใหม่ ลูกค้าไม่ร้องเรียน</td></tr>
+      <tr><td>แสดงวันหมดอายุบนร้าน</td><td>ส่งวันหมดอายุของล็อตที่จะหยิบถัดไป (ตาม FEFO) ให้ PIM ใส่ในรายละเอียดสินค้า</td><td>ร้านอาหาร เครื่องสำอาง และยาได้ความน่าเชื่อถือ</td></tr>
+      <tr><td>กันยอดตามอายุคงเหลือ</td><td>ตั้ง blockout แยกต่อช่องทาง สำหรับ marketplace ที่กำหนดอายุคงเหลือขั้นต่ำ</td><td>ไม่โดนตีคืนเพราะของอายุสั้น</td></tr>
+      <tr><td>แจ้งเตือนของใกล้หมด</td><td>ค่า min-stock ต่อ SKU (ตามแผน v2)</td><td>สั่งของเติมได้ทัน</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="status">
+  <h2>สถานะปัจจุบัน</h2>
+  <table class="data-table">
+    <thead><tr><th>ส่วน</th><th>Ticket</th><th>สถานะ</th></tr></thead>
+    <tbody>
+      <tr><td>ตารางสต็อก/ล็อต, ตัวกลางสั่งงาน (side-effect dispatcher), จอง, เลือกล็อต FEFO/FIFO, ตัด/คืนสต็อก, นับสต็อก, วางเข้า bin</td><td>FF-WH-101/103/104/105/106/108/109/110/112/113/134</td><td><span class="st st-ok">ผ่าน PR แล้ว</span></td></tr>
+      <tr><td>รับเข้าพร้อม lot/serial/UoM</td><td>FF-WH-102</td><td><span class="st st-info">Confirmed</span></td></tr>
+      <tr><td>เติมของ bulk → ช่องหยิบ</td><td>FF-WH-118</td><td><span class="st st-info">Confirmed</span></td></tr>
+      <tr><td>ส่งยอดขายได้ขึ้น marketplace</td><td>FF-WH-117 (#1259)</td><td><span class="st st-warn">มีในโค้ดแล้ว (<code>ChannelMappingAtpSyncBackgroundService</code>) · เขียนลง <code>pim.channel_mappings</code> ทุก 30 วิ · ตัวเลขยังผิดเพราะ #3116</span></td></tr>
+      <tr><td>ใช้ ID สินค้าสองชุดปนกัน</td><td>#2793</td><td><span class="st st-err">บั๊ก · เปิดอยู่</span></td></tr>
+      <tr><td>ออเดอร์ marketplace ไม่จอง/ไม่ตัดสต็อก</td><td>FF-WH-568 (#3116)</td><td><span class="st st-err">บั๊ก P1 · พักไว้</span></td></tr>
+      <tr><td>outbox ฝั่ง channel-sync-worker ใช้ schema ไม่ตรง</td><td>(ยังไม่เปิด ticket)</td><td><span class="st st-err">บั๊ก</span></td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:13px">plan.md ค้างอยู่ที่สถานะ "In Review" หลัง merge ตามที่ออกแบบไว้ ข้อมูลที่ถูกต้องที่สุดคือสถานะบน GH issue</p>
+</section>
+
+<section id="decisions">
+  <h2>เรื่องที่ต้องตัดสินใจ</h2>
+  <table class="data-table">
+    <thead><tr><th>#</th><th>คำถาม</th><th>ตัวเลือก</th><th>คำแนะนำ</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>ใครส่งยอดสต็อกขึ้นร้าน</td><td>PIM / แบ่งหน้าที่ / service กลาง</td><td>⭐ <b>เริ่มที่แบบที่ 2</b> (ตัวแบ่งยอดเป็นโมดูลใน OMS ส่งผ่าน Webhook) → <b>เป้าหมายระยะยาวคือแบบที่ 3</b> เมื่อผ่านเกณฑ์แยก service</td></tr>
+      <tr><td>1</td><td>SKU เดียวขายหลายร้าน</td><td>ทุกร้านแสดงยอดเต็ม หรือแบ่งโควตาให้แต่ละร้าน</td><td>⭐ <b>ใช้ยอดรวมก้อนเดียว</b> ทุกร้านแสดงยอดเต็ม แล้วกันขายเกินด้วย buffer · ออเดอร์เข้าร้านไหนก็ส่งยอดใหม่ให้ทุกร้าน · โควตาต่อร้านค่อยทำใน v2</td></tr>
+      <tr><td>2</td><td>ยอดกันไว้ (buffer)</td><td>กี่ชิ้น หรือกี่ % ต่อ SKU</td><td>⭐ <b>ตั้งต่อ SKU ค่าเริ่มต้น 0</b> + ตัวเลือก "เหลือ ≤ N ชิ้น แสดง 0" · ห้ามใช้เกณฑ์เดียวทั้ง tenant</td></tr>
+      <tr><td>3</td><td>หลายคลัง</td><td>ใช้แค่คลังหลัก หรือรวมยอดทุกคลัง</td><td>⭐ <b>v1 ใช้คลังหลักคลังเดียว</b> · รวมหลายคลังค่อยทำพร้อมงานเลือกคลังส่ง (FF-WH-121)</td></tr>
+      <tr><td>4</td><td>"real-time" ต้องเร็วแค่ไหน</td><td>ภายใน 5 วินาที หรือ 30 วินาที</td><td>⭐ <b>ส่งตามเหตุการณ์ภายใน ~5 วินาที</b> (รวบเหตุการณ์ในช่วง 3–5 วินาที) + job เทียบยอดทุก 1–5 นาที + job รายวันตอนเที่ยงคืนสำหรับล็อตที่หมดอายุ</td></tr>
+      <tr><td>5</td><td>บริษัทระดับ <code>none</code> (OMS อย่างเดียว ไม่มีคลัง)</td><td>ไม่ส่งยอดขึ้นร้าน / กรอกยอดเอง / ดึงจาก ERP</td><td><span class="st st-warn">ยังไม่มีคำแนะนำ</span> ต้องถาม owner ว่าบริษัทกลุ่มนี้คาดหวังอะไร</td></tr>
+      <tr><td>6</td><td>ช่องทางอื่นที่จะมีคืออะไรบ้าง</td><td>เว็บไซต์ของตัวเอง, POS, B2B, LINE ฯลฯ</td><td><span class="st st-warn">รอคำตอบ</span> คำตอบนี้บอกว่าควรแยก Inventory Sync เป็น service เมื่อไหร่</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="roadmap">
+  <h2>ลำดับงาน (ห้ามสลับ)</h2>
+  <ol class="steps">
+    <li><b>แก้ #2793 + #3116:</b> ให้ทั้งระบบใช้ <code>oms.products.id</code> เป็น ID เดียว และให้ออเดอร์ marketplace จอง/ตัดสต็อกจริง</li>
+    <li><b>PIM → OMS (ทำคู่ขนานกับข้อ 1):</b> เพิ่ม <code>pim_variant_id</code> และ field ที่ต้องใช้ ตกลงสัญญาการเชื่อมต่อกับทีม PIM (รวมเรื่อง "PIM ห้ามส่งยอดสต็อก") แล้วสร้างตัวรับข้อมูล + job เทียบข้อมูล</li>
+    <li><b>Webhook:</b> ตัวรับ <code>stock.update</code> + เรียก API อัปเดตสต็อก + ส่ง <code>stock.update.result</code> กลับ <b>เริ่มที่ TikTok ก่อน</b> (เป็นเจ้าเดียวที่ใช้งานได้จริงบน dev)</li>
+    <li><b>ตัวแบ่งยอด (โมดูลใน OMS ต่อยอดจาก FF-WH-117):</b> รับ event <code>available.changed</code> จาก WMS (แยกตามกลุ่มอายุล็อต) → คิด buffer/โควตา/กฎล็อต → ส่ง <code>stock.update</code> เข้าคิว แทนการเขียนลง <code>pim.channel_mappings</code> + job เทียบยอดกันพลาด</li>
+    <li><b>สถานะ sync</b> ต่อร้านต่อ SKU + ขยายการเทียบยอดของ Webhook ให้ครบ 3 เจ้า</li>
+    <li><b>หน้าสต็อกราย SKU</b> ที่แสดงทั้งล็อตและยอดของแต่ละร้าน</li>
+    <li><b>เปิดใช้ทีละร้านผ่าน feature flag:</b> ช่วงแรก ~1 สัปดาห์ให้คำนวณและแสดงอย่างเดียว ยังไม่ส่งจริง เพื่อเทียบตัวเลขก่อน</li>
+    <li><b>ไอเดียเสริมเรื่องล็อต:</b> เริ่มจากระบายล็อตใกล้หมดอายุ</li>
+    <li><b>เมื่อผ่านเกณฑ์ (ช่องทางที่ไม่ใช่ marketplace ≥ 2 หรือมีระบบนอกต้องใช้ยอด):</b> ยกตัวแบ่งยอดออกเป็น Inventory Sync Service แยก แล้วเพิ่มตัวเชื่อมช่องทางใหม่</li>
+  </ol>
+</section>
+
+<section id="refs" style="border-bottom:none">
+  <h2>อ้างอิง</h2>
+  <ul>
+    <li><code>docs/specs/wh-inventory-fefo-fifo.md</code> — spec หลักเรื่องล็อต/FEFO/การจองสต็อก (epic FF-WH-100)</li>
+    <li><code>docs/internal/wms/wms-inventory-core-roadmap.html</code> — แผนแบ่ง slice</li>
+    <li><code>tasks/plans/FF-WH-117/plan.md</code> — ส่งยอดขายได้ขึ้น marketplace</li>
+    <li><code>docs/adr/ADR-004-product-master-distribution.md</code>, <code>docs/specs/product-master-distribution.md</code> — การกระจายข้อมูลจาก PIM</li>
+    <li><code>docs/adr/ADR-016-marketplace-product-push-via-webhook-gateway.md</code> — ส่งข้อมูลขึ้น marketplace ผ่าน webhook</li>
+    <li><code>docs/mockups/stock-by-sku.html</code> — mockup หน้าสต็อกราย SKU</li>
+    <li><code>b1dx-marketplace-webhook</code>: <code>internal/domain/entity/product.go</code>, <code>internal/service/lazada_reconciliation_service.go</code>, <code>internal/adapter/{shopee,lazada,tiktok}/client.go</code></li>
+    <li>GH #2793, #3116, #1259</li>
+  </ul>
+</section>
+
+</div></main>
+
+<script>
+function copyCode(btn){
+  const code=btn.closest('.code-block').querySelector('code').innerText;
+  navigator.clipboard.writeText(code);
+  btn.textContent='Copied!';
+  setTimeout(()=>btn.textContent='Copy',2000);
+}
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    const group=tab.closest('section');
+    group.querySelectorAll('.tab, .tab-content').forEach(el=>el.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-'+tab.dataset.tab).classList.add('active');
+  });
+});
+window.addEventListener('scroll',()=>{
+  document.querySelectorAll('section[id]').forEach(sec=>{
+    const top=sec.getBoundingClientRect().top;
+    if(top<120&&top>-sec.offsetHeight){
+      document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+      const link=document.querySelector(`.nav-link[href="#${sec.id}"]`);
+      if(link)link.classList.add('active');
+    }
+  });
+});
+</script>
+</body>
+</html>
